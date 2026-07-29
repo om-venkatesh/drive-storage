@@ -1,0 +1,56 @@
+"use client";
+
+import { useState } from "react";
+import { useRouter } from "next/navigation";
+import { useAuth } from "@/context/AuthContext";
+import { Search, LogOut } from "lucide-react";
+
+export default function Navbar() {
+  const { user, signOut } = useAuth();
+  const [searchValue, setSearchValue] = useState("");
+  const router = useRouter();
+
+  function handleSearch(e: React.FormEvent) {
+    e.preventDefault();
+    if (searchValue.trim() === "") return;
+    router.push(`/search?q=${encodeURIComponent(searchValue)}`);
+  }
+
+  async function handleSignOut() {
+    router.push("/login");
+    await signOut();
+  }
+
+  return (
+    <header className="h-16 border-b border-zinc-200 bg-white flex items-center justify-between px-6 gap-4">
+      <form onSubmit={handleSearch} className="w-full md:w-1/2 relative">
+        <Search className="w-4 h-4 text-zinc-400 absolute left-3 top-1/2 -translate-y-1/2" />
+        <input
+          type="text"
+          placeholder="Search in Drive"
+          value={searchValue}
+          onChange={(e) => setSearchValue(e.target.value)}
+          className="w-full pl-10 pr-4 py-2 rounded-lg bg-zinc-100 text-sm text-zinc-900 outline-none focus:bg-white focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-300 border border-transparent transition-all"
+        />
+      </form>
+
+      <div className="flex items-center gap-3 shrink-0">
+        {user && (
+          <span className="text-sm text-zinc-500 hidden sm:inline">
+            {user.email}
+          </span>
+        )}
+        <button
+          onClick={handleSignOut}
+          className="flex items-center gap-1.5 text-sm text-zinc-600 hover:text-zinc-900 px-3 py-1.5 rounded-lg hover:bg-zinc-100 transition-colors"
+        >
+          <LogOut className="w-4 h-4" />
+          <span className="hidden sm:inline">Sign out</span>
+        </button>
+        <div className="w-8 h-8 rounded-full bg-indigo-500 flex items-center justify-center text-white text-xs font-medium">
+          {user?.email?.[0]?.toUpperCase() ?? "?"}
+        </div>
+      </div>
+    </header>
+  );
+}
