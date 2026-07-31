@@ -113,7 +113,7 @@ export default async function SearchPage({
               <div className="min-w-0">
                 <p className="text-sm text-black truncate">{item.name}</p>
 
-                <p className="text-xs text-gray-500 truncate">{item.path}</p>
+                <p className="text-xs text-gray-500 break-words">{item.path}</p>
               </div>
             </div>
             {item.type === "file" && (
