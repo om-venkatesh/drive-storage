@@ -13,13 +13,42 @@ export default function CreateFolderButton({
   const router = useRouter();
 
   async function handleCreateFolder() {
-    const name = prompt("Folder name:");
+    const input = prompt("Folder name:");
+    if (!input) return;
+
+    const name = input.trim();
+
     if (!name) return;
 
     const {
       data: { user },
     } = await supabase.auth.getUser();
     if (!user) return;
+
+    let query = supabase
+      .from("files")
+      .select("id")
+      .eq("owner_id", user.id)
+      .eq("name", name)
+      .eq("is_trashed", false);
+
+    if (parentId === null) {
+      query = query.is("parent_id", null);
+    } else {
+      query = query.eq("parent_id", parentId);
+    }
+
+    const { data: existingItem, error: checkError } = await query.limit(1);
+
+    if (checkError) {
+      alert(checkError.message);
+      return;
+    }
+
+    if (existingItem && existingItem.length > 0)  {
+      alert("A file or folder with this name already exists.");
+      return;
+    }
 
     const { error } = await supabase.from("files").insert({
       name,

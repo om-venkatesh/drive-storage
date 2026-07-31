@@ -15,8 +15,49 @@ export default function RenameButton({
   const router = useRouter();
 
   async function handleRename() {
-    const newName = prompt("New name:", currentName);
+    const input = prompt("New name:", currentName);
+    if (!input) return;
+
+    const newName = input.trim();
+
     if (!newName || newName === currentName) return;
+
+    const { data: currentItem, error: currentItemError } = await supabase
+      .from("files")
+      .select("owner_id, parent_id")
+      .eq("id", itemId)
+      .single();
+
+    if (currentItemError) {
+      alert(currentItemError.message);
+      return;
+    }
+
+    let query = supabase
+      .from("files")
+      .select("id")
+      .eq("owner_id", currentItem.owner_id)
+      .eq("name", newName)
+      .eq("is_trashed", false)
+      .neq("id", itemId);
+
+    if (currentItem.parent_id === null) {
+      query = query.is("parent_id", null);
+    } else {
+      query = query.eq("parent_id", currentItem.parent_id);
+    }
+
+    const { data: existingItem, error: checkError } = await query.limit(1);
+
+    if (checkError) {
+      alert(checkError.message);
+      return;
+    }
+
+    if (existingItem && existingItem.length > 0) {
+      alert("A file or folder with this name already exists.");
+      return;
+    }
 
     const { error } = await supabase
       .from("files")
