@@ -101,9 +101,9 @@ export default async function FolderPage({
               href={`/folder/${item.id}`}
               className="group flex items-center gap-3 px-3 py-2 rounded-lg text-zinc-900 justify-between hover:bg-zinc-50 transition-colors"
             >
-              <div className="flex items-center gap-3">
-                <Folder className="w-5 h-5 text-blue-500" />
-                <span className="text-sm">{item.name}</span>
+              <div className="flex items-center gap-3 min-w-0 flex-1">
+                <Folder className="w-5 h-5 text-blue-500 shrink-0" />
+                <span className="text-sm truncate">{item.name}</span>
               </div>
               <RowActions>
                 <RenameButton itemId={item.id} currentName={item.name} />
@@ -116,11 +116,11 @@ export default async function FolderPage({
               key={item.id}
               className="group flex items-center gap-3 px-3 py-2 rounded-lg text-zinc-900 justify-between hover:bg-zinc-50 transition-colors"
             >
-              <div className="flex items-center gap-3">
-                <FileText className="w-5 h-5 text-gray-500" />
-                <span className="text-sm">{item.name}</span>
+              <div className="flex items-center gap-3 min-w-0 flex-1">
+                <FileText className="w-5 h-5 text-gray-500 shrink-0" />
+                <span className="text-sm truncate">{item.name}</span>
               </div>
-              <div className="flex items-center gap-1 opacity-0 group-hover:opacity-100 transition-opacity">
+              <div className="flex items-center gap-1 opacity-100 md:opacity-0 md:group-hover:opacity-100 transition-opacity shrink-0">
                 <PreviewDialog
                   storagePath={item.storage_path}
                   fileName={item.name}

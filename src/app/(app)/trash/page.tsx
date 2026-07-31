@@ -27,27 +27,28 @@ export default async function TrashPage() {
 
   return (
     <div>
-      <h1 className="text-2xl font-bold text-black mb-4">Trash</h1>
+      <h1 className="text-2xl font-bold text-zinc-900 mb-4">Trash</h1>
 
       {items && items.length === 0 && (
-        <p className="text-gray-500 text-sm">Trash is empty</p>
+        <p className="text-zinc-500 text-sm">Trash is empty</p>
       )}
 
       <div className="flex flex-col gap-1">
         {items?.map((item) => (
           <div
             key={item.id}
-            className="flex items-center gap-3 px-3 py-2 rounded-md text-black justify-between"
+            className="flex flex-wrap items-center justify-between gap-2 px-3 py-2 rounded-lg text-zinc-900 hover:bg-zinc-50 transition-colors"
           >
-            <div className="flex items-center gap-3">
+            <div className="flex items-center gap-3 min-w-0 flex-1">
               {item.type === "folder" ? (
-                <Folder className="w-5 h-5 text-blue-500" />
+                <Folder className="w-5 h-5 text-blue-500 shrink-0" />
               ) : (
-                <FileText className="w-5 h-5 text-gray-500" />
+                <FileText className="w-5 h-5 text-gray-500 shrink-0" />
               )}
-              <span className="text-sm">{item.name}</span>
+              <span className="text-sm truncate">{item.name}</span>
             </div>
-            <div className="flex items-center gap-2">
+            <div className="flex items-center gap-2 justify-end shrink-0">
+              {" "}
               <RestoreButton itemId={item.id} />
               <PermanentDeleteButton itemId={item.id} />
             </div>

@@ -3,9 +3,9 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { useAuth } from "@/context/AuthContext";
-import { Search, LogOut } from "lucide-react";
+import { Search, LogOut, Menu } from "lucide-react";
 
-export default function Navbar() {
+export default function Navbar({ onMenuClick }: { onMenuClick: () => void }) {
   const { user, signOut } = useAuth();
   const [searchValue, setSearchValue] = useState("");
   const router = useRouter();
@@ -23,6 +23,12 @@ export default function Navbar() {
 
   return (
     <header className="h-16 border-b border-zinc-200 bg-white flex items-center justify-between px-6 gap-4">
+      <button
+        onClick={onMenuClick}
+        className="md:hidden text-zinc-600 p-2 -ml-2"
+      >
+        <Menu className="w-5 h-5" />
+      </button>
       <form onSubmit={handleSearch} className="w-full md:w-1/2 relative">
         <Search className="w-4 h-4 text-zinc-400 absolute left-3 top-1/2 -translate-y-1/2" />
         <input

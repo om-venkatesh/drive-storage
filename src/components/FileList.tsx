@@ -104,9 +104,9 @@ export default function FileList({ items }: { items: FileItem[] }) {
                 href={`/folder/${item.id}`}
                 className="flex items-center gap-3 flex-1 justify-between"
               >
-                <div className="flex items-center gap-3">
-                  <Folder className="w-5 h-5 text-blue-500" />
-                  <span className="text-sm">{item.name}</span>
+                <div className="flex items-center gap-3 min-w-0 flex-1">
+                  <Folder className="w-5 h-5 text-blue-500 shrink-0" />
+                  <span className="text-sm truncate">{item.name}</span>
                 </div>
                 <RowActions>
                   <RenameButton itemId={item.id} currentName={item.name} />
@@ -118,33 +118,33 @@ export default function FileList({ items }: { items: FileItem[] }) {
           ) : (
             <div
               key={item.id}
-              className="group flex items-center gap-3 px-3 py-2 rounded-lg text-zinc-900 hover:bg-zinc-50 transition-colors"
+              className="group flex flex-wrap items-center justify-between gap-2 px-3 py-2 rounded-lg text-zinc-900 hover:bg-zinc-50 transition-colors"
             >
-              <input
-                type="checkbox"
-                checked={selected.has(item.id)}
-                onChange={() => toggleSelect(item.id)}
-                className="w-4 h-4 accent-indigo-600"
-              />
-              <div className="flex items-center gap-3 flex-1 justify-between">
-                <div className="flex items-center gap-3">
-                  <FileText className="w-5 h-5 text-gray-500" />
-                  <span className="text-sm">{item.name}</span>
+              <div className="flex items-center gap-3 min-w-0 flex-1">
+                <input
+                  type="checkbox"
+                  checked={selected.has(item.id)}
+                  onChange={() => toggleSelect(item.id)}
+                  className="w-4 h-4 accent-indigo-600"
+                />
+                <div className="flex items-center gap-3 min-w-0 flex-1">
+                  <FileText className="w-5 h-5 text-gray-500 shrink-0" />
+                  <span className="text-sm truncate">{item.name}</span>
                 </div>
-                <div className="flex items-center gap-1 opacity-0 group-hover:opacity-100 transition-opacity">
-                  <PreviewDialog
-                    storagePath={item.storage_path ?? ""}
-                    fileName={item.name}
-                  />
-                  <DownloadButton
-                    storagePath={item.storage_path ?? ""}
-                    fileName={item.name}
-                  />
-                  <RenameButton itemId={item.id} currentName={item.name} />
-                  <DeleteButton itemId={item.id} />
-                  <MoveDialog itemId={item.id} />
-                  <ShareButton fileId={item.id} />
-                </div>
+              </div>
+              <div className="flex items-center gap-1 opacity-100 md:opacity-0 md:group-hover:opacity-100 justify-end transition-opacity shrink-0">
+                <PreviewDialog
+                  storagePath={item.storage_path ?? ""}
+                  fileName={item.name}
+                />
+                <DownloadButton
+                  storagePath={item.storage_path ?? ""}
+                  fileName={item.name}
+                />
+                <RenameButton itemId={item.id} currentName={item.name} />
+                <DeleteButton itemId={item.id} />
+                <MoveDialog itemId={item.id} />
+                <ShareButton fileId={item.id} />
               </div>
             </div>
           ),
