@@ -11,10 +11,14 @@ export default function Navbar({ onMenuClick }: { onMenuClick: () => void }) {
   const router = useRouter();
 
   function handleSearch(e: React.FormEvent) {
-    e.preventDefault();
-    if (searchValue.trim() === "") return;
-    router.push(`/search?q=${encodeURIComponent(searchValue)}`);
-  }
+  e.preventDefault();
+
+  const query = searchValue.trim();
+
+  if (!query) return;
+
+  router.push(`/search?q=${encodeURIComponent(query)}`);
+}
 
   async function handleSignOut() {
     router.push("/login");
