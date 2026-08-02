@@ -5,7 +5,13 @@ import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
 import { FolderInput, Folder } from "lucide-react";
 
-export default function MoveDialog({ itemId }: { itemId: string }) {
+export default function MoveDialog({
+  itemId,
+  onSuccess,
+}: {
+  itemId: string;
+  onSuccess?: () => void;
+}) {
   const [isOpen, setIsOpen] = useState(false);
   const [folders, setFolders] = useState<{ id: string; name: string }[]>([]);
   const supabase = createClient();
@@ -41,6 +47,7 @@ export default function MoveDialog({ itemId }: { itemId: string }) {
 
     setIsOpen(false);
     router.refresh();
+    onSuccess?.();
   }
 
   return (

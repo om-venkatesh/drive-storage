@@ -7,9 +7,11 @@ import { Pencil } from "lucide-react";
 export default function RenameButton({
   itemId,
   currentName,
+  onSuccess,
 }: {
   itemId: string;
   currentName: string;
+  onSuccess?: () => void;
 }) {
   const supabase = createClient();
   const router = useRouter();
@@ -70,6 +72,7 @@ export default function RenameButton({
     }
 
     router.refresh();
+    onSuccess?.();
   }
 
   return (

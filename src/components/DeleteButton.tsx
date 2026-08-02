@@ -4,7 +4,13 @@ import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
 import { Trash2 } from "lucide-react";
 
-export default function DeleteButton({ itemId }: { itemId: string }) {
+export default function DeleteButton({
+  itemId,
+  onSuccess,
+}: {
+  itemId: string;
+  onSuccess?: () => void;
+}) {
   const supabase = createClient();
   const router = useRouter();
 
@@ -23,6 +29,7 @@ export default function DeleteButton({ itemId }: { itemId: string }) {
     }
 
     router.refresh();
+    onSuccess?.();
   }
 
   return (
@@ -35,3 +42,4 @@ export default function DeleteButton({ itemId }: { itemId: string }) {
     </button>
   );
 }
+

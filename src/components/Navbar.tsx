@@ -1,24 +1,33 @@
 "use client";
 
-import { useState } from "react";
+import { useSearch } from "@/context/SearchContext";
+import { useEffect } from "react";
 import { useRouter } from "next/navigation";
 import { useAuth } from "@/context/AuthContext";
 import { Search, LogOut, Menu } from "lucide-react";
 
 export default function Navbar({ onMenuClick }: { onMenuClick: () => void }) {
   const { user, signOut } = useAuth();
-  const [searchValue, setSearchValue] = useState("");
+  const { searchValue, setSearchValue } = useSearch();
   const router = useRouter();
 
+  useEffect(() => {
+    const query = searchValue.trim();
+
+    if (query.length >= 3 && window.location.pathname !== "/search") {
+      router.push("/search");
+    }
+  }, [searchValue, router]);
+  
   function handleSearch(e: React.FormEvent) {
-  e.preventDefault();
+    e.preventDefault();
 
-  const query = searchValue.trim();
+    const query = searchValue.trim();
 
-  if (!query) return;
+    if (!query) return;
 
-  router.push(`/search?q=${encodeURIComponent(query)}`);
-}
+    router.push(`/search?q=${encodeURIComponent(query)}`);
+  }
 
   async function handleSignOut() {
     router.push("/login");
@@ -33,7 +42,7 @@ export default function Navbar({ onMenuClick }: { onMenuClick: () => void }) {
       >
         <Menu className="w-5 h-5" />
       </button>
-      <form onSubmit={handleSearch} className="w-full md:w-1/2 relative">
+      <div className="w-full md:w-1/2 relative">
         <Search className="w-4 h-4 text-zinc-400 absolute left-3 top-1/2 -translate-y-1/2" />
         <input
           type="text"
@@ -42,7 +51,7 @@ export default function Navbar({ onMenuClick }: { onMenuClick: () => void }) {
           onChange={(e) => setSearchValue(e.target.value)}
           className="w-full pl-10 pr-4 py-2 rounded-lg bg-zinc-100 text-sm text-zinc-900 outline-none focus:bg-white focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-300 border border-transparent transition-all"
         />
-      </form>
+      </div>
 
       <div className="flex items-center gap-3 shrink-0">
         {user && (
