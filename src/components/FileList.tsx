@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
 import Link from "next/link";
 import { Folder, FileText, Trash2, X } from "lucide-react";
+import { formatBytes } from "@/lib/format";
 import RenameButton from "@/components/RenameButton";
 import DeleteButton from "@/components/DeleteButton";
 import MoveDialog from "@/components/MoveDialog";
@@ -18,6 +19,7 @@ type FileItem = {
   name: string;
   type: string;
   storage_path: string | null;
+  size: number | null;
 };
 
 export default function FileList({ items }: { items: FileItem[] }) {
@@ -130,6 +132,11 @@ export default function FileList({ items }: { items: FileItem[] }) {
                 <div className="flex items-center gap-3 min-w-0 flex-1">
                   <FileText className="w-5 h-5 text-gray-500 shrink-0" />
                   <span className="text-sm truncate">{item.name}</span>
+                  {item.size != null && item.size > 0 && (
+                    <span className="text-xs text-zinc-400 shrink-0 hidden md:inline">
+                      {formatBytes(item.size)}
+                    </span>
+                  )}
                 </div>
               </div>
               <div className="flex items-center gap-1 opacity-100 md:opacity-0 md:group-hover:opacity-100 justify-end transition-opacity shrink-0">

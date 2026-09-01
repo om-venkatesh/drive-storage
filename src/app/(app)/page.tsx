@@ -3,6 +3,7 @@ import { redirect } from "next/navigation";
 import CreateFolderButton from "@/components/CreateFolderButton";
 import UploadButton from "@/components/UploadButton";
 import FileList from "@/components/FileList";
+import { getAppSettings, getStorageSummary } from "@/lib/storage";
 
 export default async function Home() {
   const supabase = await createClient();
@@ -27,12 +28,21 @@ export default async function Home() {
     console.error(error);
   }
 
+  const [storage, settings] = await Promise.all([
+    getStorageSummary(supabase, user!.id),
+    getAppSettings(supabase),
+  ]);
+
   return (
     <div>
       <h1 className="text-2xl font-bold text-black mb-4">My Drive</h1>
       <div className="flex items-center gap-2 mb-4">
         <CreateFolderButton parentId={null} />
-        <UploadButton parentId={null} />
+        <UploadButton
+          parentId={null}
+          remainingBytes={Math.max(0, storage.quotaBytes - storage.usedBytes)}
+          maxFileSizeBytes={settings.maxFileSizeBytes}
+        />
       </div>
 
       {items && items.length === 0 && (

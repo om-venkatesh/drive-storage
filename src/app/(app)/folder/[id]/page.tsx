@@ -11,6 +11,7 @@ import ShareButton from "@/components/ShareButton";
 import PreviewDialog from "@/components/PreviewDialog";
 import { Folder, FileText } from "lucide-react";
 import Link from "next/link";
+import { getAppSettings, getStorageSummary } from "@/lib/storage";
 
 export default async function FolderPage({
   params,
@@ -62,6 +63,11 @@ export default async function FolderPage({
     console.error(error);
   }
 
+  const [storage, settings] = await Promise.all([
+    getStorageSummary(supabase, user!.id),
+    getAppSettings(supabase),
+  ]);
+
   return (
     <div>
       <div className="flex items-center gap-2 text-sm text-gray-600 mb-4">
@@ -86,7 +92,11 @@ export default async function FolderPage({
       </h1>
       <div className="flex items-center gap-2 mb-4">
         <CreateFolderButton parentId={id} />
-        <UploadButton parentId={id} />
+        <UploadButton
+          parentId={id}
+          remainingBytes={Math.max(0, storage.quotaBytes - storage.usedBytes)}
+          maxFileSizeBytes={settings.maxFileSizeBytes}
+        />
       </div>
 
       {items && items.length === 0 && (

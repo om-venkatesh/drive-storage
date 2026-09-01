@@ -1,23 +1,30 @@
-"use client";
+import { createClient } from "@/lib/supabase/server";
+import { redirect } from "next/navigation";
+import AppShell from "@/components/AppShell";
+import { getAppSettings, getStorageSummary } from "@/lib/storage";
 
-import { useState } from "react";
-import Sidebar from "@/components/Sidebar";
-import Navbar from "@/components/Navbar";
-
-export default function AppGroupLayout({
+export default async function AppGroupLayout({
   children,
 }: {
   children: React.ReactNode;
 }) {
-  const [mobileNavOpen, setMobileNavOpen] = useState(false);
+  const supabase = await createClient();
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+
+  if (!user) {
+    redirect("/login");
+  }
+
+  const [storage, settings] = await Promise.all([
+    getStorageSummary(supabase, user.id),
+    getAppSettings(supabase),
+  ]);
 
   return (
-    <div className="flex h-screen overflow-hidden">
-      <Sidebar isOpen={mobileNavOpen} onClose={() => setMobileNavOpen(false)} />
-      <div className="flex flex-col flex-1 min-w-0">
-        <Navbar onMenuClick={() => setMobileNavOpen(true)} />
-        <main className="flex-1 overflow-y-auto p-4 md:p-6">{children}</main>
-      </div>
-    </div>
+    <AppShell storage={storage} isAdmin={settings.adminIds.includes(user.id)}>
+      {children}
+    </AppShell>
   );
 }

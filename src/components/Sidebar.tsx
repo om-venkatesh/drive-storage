@@ -1,14 +1,20 @@
 "use client";
 
 import Link from "next/link";
-import { HardDrive, Users, Trash2, X } from "lucide-react";
+import { HardDrive, Users, Trash2, Shield, X } from "lucide-react";
+import StorageMeter from "@/components/StorageMeter";
+import type { StorageSummary } from "@/lib/storage";
 
 export default function Sidebar({
   isOpen,
   onClose,
+  storage,
+  isAdmin,
 }: {
   isOpen: boolean;
   onClose: () => void;
+  storage: StorageSummary;
+  isAdmin: boolean;
 }) {
   return (
     <>
@@ -58,7 +64,19 @@ export default function Sidebar({
             <Trash2 className="w-4 h-4" />
             Trash
           </Link>
+          {isAdmin && (
+            <Link
+              href="/admin"
+              onClick={onClose}
+              className="flex items-center gap-3 px-3 py-2 rounded-lg text-sm text-zinc-700 hover:bg-zinc-100 transition-colors"
+            >
+              <Shield className="w-4 h-4" />
+              Admin
+            </Link>
+          )}
         </nav>
+
+        <StorageMeter storage={storage} />
       </aside>
     </>
   );

@@ -4,6 +4,7 @@ import { useSearch } from "@/context/SearchContext";
 import { useEffect } from "react";
 import { useRouter } from "next/navigation";
 import { useAuth } from "@/context/AuthContext";
+import NotificationBell from "@/components/NotificationBell";
 import { Search, LogOut, Menu } from "lucide-react";
 
 export default function Navbar({ onMenuClick }: { onMenuClick: () => void }) {
@@ -54,6 +55,7 @@ export default function Navbar({ onMenuClick }: { onMenuClick: () => void }) {
       </div>
 
       <div className="flex items-center gap-3 shrink-0">
+        <NotificationBell />
         {user && (
           <span className="text-sm text-zinc-500 hidden sm:inline">
             {user.email}

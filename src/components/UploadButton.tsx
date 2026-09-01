@@ -3,12 +3,17 @@
 import { useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
+import { formatBytes } from "@/lib/format";
 import { Upload } from "lucide-react";
 
 export default function UploadButton({
   parentId,
+  remainingBytes,
+  maxFileSizeBytes,
 }: {
   parentId: string | null;
+  remainingBytes: number;
+  maxFileSizeBytes: number | null;
 }) {
   const [uploading, setUploading] = useState(false);
   const [progress, setProgress] = useState({ done: 0, total: 0 });
@@ -33,8 +38,29 @@ export default function UploadButton({
       return;
     }
 
+    // Pre-flight budget, decremented locally as uploads succeed. The database
+    // trigger on storage.objects is the real enforcement; this just avoids
+    // starting uploads that are guaranteed to fail.
+    let remaining = remainingBytes;
+
     for (let i = 0; i < files.length; i++) {
       const file = files[i];
+
+      if (maxFileSizeBytes !== null && file.size > maxFileSizeBytes) {
+        alert(
+          `"${file.name}" is too large. The maximum file size is ${formatBytes(maxFileSizeBytes)}.`,
+        );
+        setProgress((prev) => ({ ...prev, done: prev.done + 1 }));
+        continue;
+      }
+
+      if (file.size > remaining) {
+        alert(
+          `Not enough storage space for "${file.name}". ${formatBytes(remaining)} remaining — delete files to free up space.`,
+        );
+        setProgress((prev) => ({ ...prev, done: prev.done + 1 }));
+        continue;
+      }
 
       let query = supabase
         .from("files")
@@ -70,7 +96,17 @@ export default function UploadButton({
         .upload(storagePath, file);
 
       if (uploadError) {
-        console.error(`Upload failed for ${file.name}:`, uploadError.message);
+        if (uploadError.message?.includes("STORAGE_QUOTA_EXCEEDED")) {
+          alert(
+            `Not enough storage space for "${file.name}". Delete files to free up space or ask the owner for more storage.`,
+          );
+        } else if (uploadError.message?.includes("FILE_TOO_LARGE")) {
+          alert(
+            `"${file.name}" is larger than the maximum allowed file size.`,
+          );
+        } else {
+          console.error(`Upload failed for ${file.name}:`, uploadError.message);
+        }
         setProgress((prev) => ({ ...prev, done: prev.done + 1 }));
         continue;
       }
@@ -81,6 +117,7 @@ export default function UploadButton({
         owner_id: user.id,
         parent_id: parentId,
         storage_path: storagePath,
+        size: file.size,
       });
 
       if (insertError) {
@@ -91,6 +128,7 @@ export default function UploadButton({
         continue;
       }
 
+      remaining -= file.size;
       setProgress((prev) => ({ ...prev, done: prev.done + 1 }));
     }
 
@@ -122,3 +160,4 @@ export default function UploadButton({
     </>
   );
 }
+
