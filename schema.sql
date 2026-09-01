@@ -6,6 +6,7 @@ create table files (
   owner_id uuid not null references auth.users(id) on delete cascade,
   storage_path text,
   size bigint not null default 0,
+  is_starred boolean not null default false,
   is_trashed boolean not null default false,
   trashed_at timestamptz,
   created_at timestamptz not null default now()
