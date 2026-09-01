@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
+import { useToast } from "@/context/ToastContext";
 import { FolderInput, Folder } from "lucide-react";
 
 export default function MoveDialog({
@@ -16,6 +17,7 @@ export default function MoveDialog({
   const [folders, setFolders] = useState<{ id: string; name: string }[]>([]);
   const supabase = createClient();
   const router = useRouter();
+  const { toast } = useToast();
 
   async function openDialog() {
     const {
@@ -41,11 +43,12 @@ export default function MoveDialog({
       .eq("id", itemId);
 
     if (error) {
-      alert("Error moving: " + error.message);
+      toast("Error moving: " + error.message, "error");
       return;
     }
 
     setIsOpen(false);
+    toast("Moved.", "success");
     router.refresh();
     onSuccess?.();
   }

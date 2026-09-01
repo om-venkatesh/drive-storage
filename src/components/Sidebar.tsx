@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { HardDrive, Users, Trash2, Shield, X } from "lucide-react";
+import { HardDrive, Users, Trash2, Shield, Star, PieChart, X } from "lucide-react";
 import StorageMeter from "@/components/StorageMeter";
 import type { StorageSummary } from "@/lib/storage";
 
@@ -49,12 +49,28 @@ export default function Sidebar({
             My Drive
           </Link>
           <Link
+            href="/starred"
+            onClick={onClose}
+            className="flex items-center gap-3 px-3 py-2 rounded-lg text-sm text-zinc-700 hover:bg-zinc-100 transition-colors"
+          >
+            <Star className="w-4 h-4" />
+            Starred
+          </Link>
+          <Link
             href="/shared"
             onClick={onClose}
             className="flex items-center gap-3 px-3 py-2 rounded-lg text-sm text-zinc-700 hover:bg-zinc-100 transition-colors"
           >
             <Users className="w-4 h-4" />
             Shared with me
+          </Link>
+          <Link
+            href="/storage"
+            onClick={onClose}
+            className="flex items-center gap-3 px-3 py-2 rounded-lg text-sm text-zinc-700 hover:bg-zinc-100 transition-colors"
+          >
+            <PieChart className="w-4 h-4" />
+            Storage
           </Link>
           <Link
             href="/trash"

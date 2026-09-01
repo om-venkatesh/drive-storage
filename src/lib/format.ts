@@ -30,6 +30,33 @@ export function bytesToMb(bytes: number): number {
   return Math.round((bytes / MB) * 100) / 100;
 }
 
+const IMAGE_EXT = new Set([
+  "jpg", "jpeg", "png", "gif", "webp", "svg", "bmp", "heic", "avif",
+]);
+const VIDEO_EXT = new Set([
+  "mp4", "mov", "avi", "mkv", "webm", "m4v", "wmv", "flv",
+]);
+const AUDIO_EXT = new Set([
+  "mp3", "wav", "ogg", "m4a", "flac", "aac", "wma",
+]);
+const DOC_EXT = new Set([
+  "pdf", "doc", "docx", "xls", "xlsx", "ppt", "pptx", "txt", "csv", "rtf",
+  "md", "odt", "ods", "odp", "pages", "numbers", "key",
+]);
+const ARCHIVE_EXT = new Set(["zip", "rar", "7z", "tar", "gz", "bz2", "xz"]);
+
+// Bucket a file name into a display category for the Storage page.
+export function fileCategory(fileName: string): string {
+  const ext = fileName.split(".").pop()?.toLowerCase() ?? "";
+
+  if (IMAGE_EXT.has(ext)) return "Images";
+  if (VIDEO_EXT.has(ext)) return "Videos";
+  if (AUDIO_EXT.has(ext)) return "Audio";
+  if (DOC_EXT.has(ext)) return "Documents";
+  if (ARCHIVE_EXT.has(ext)) return "Archives";
+  return "Other";
+}
+
 // Relative time for notifications: "just now", "5m ago", "2h ago", "3d ago",
 // otherwise the localized date.
 export function timeAgo(iso: string): string {

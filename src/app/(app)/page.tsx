@@ -3,6 +3,7 @@ import { redirect } from "next/navigation";
 import CreateFolderButton from "@/components/CreateFolderButton";
 import UploadButton from "@/components/UploadButton";
 import FileList from "@/components/FileList";
+import DropZone from "@/components/DropZone";
 import { getAppSettings, getStorageSummary } from "@/lib/storage";
 
 export default async function Home() {
@@ -44,6 +45,12 @@ export default async function Home() {
           maxFileSizeBytes={settings.maxFileSizeBytes}
         />
       </div>
+
+      <DropZone
+        parentId={null}
+        remainingBytes={Math.max(0, storage.quotaBytes - storage.usedBytes)}
+        maxFileSizeBytes={settings.maxFileSizeBytes}
+      />
 
       {items && items.length === 0 && (
         <p className="text-gray-500 text-sm">No files yet</p>

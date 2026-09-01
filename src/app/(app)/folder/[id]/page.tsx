@@ -12,6 +12,8 @@ import PreviewDialog from "@/components/PreviewDialog";
 import { Folder, FileText } from "lucide-react";
 import Link from "next/link";
 import { getAppSettings, getStorageSummary } from "@/lib/storage";
+import StarButton from "@/components/StarButton";
+import DropZone from "@/components/DropZone";
 
 export default async function FolderPage({
   params,
@@ -99,6 +101,12 @@ export default async function FolderPage({
         />
       </div>
 
+      <DropZone
+        parentId={id}
+        remainingBytes={Math.max(0, storage.quotaBytes - storage.usedBytes)}
+        maxFileSizeBytes={settings.maxFileSizeBytes}
+      />
+
       {items && items.length === 0 && (
         <p className="text-gray-500 text-sm">No files yet</p>
       )}
@@ -116,6 +124,7 @@ export default async function FolderPage({
                 <span className="text-sm truncate">{item.name}</span>
               </div>
               <RowActions>
+                <StarButton itemId={item.id} starred={item.is_starred} />
                 <RenameButton itemId={item.id} currentName={item.name} />
                 <DeleteButton itemId={item.id} />
                 <MoveDialog itemId={item.id} />
@@ -131,6 +140,7 @@ export default async function FolderPage({
                 <span className="text-sm truncate">{item.name}</span>
               </div>
               <div className="flex items-center gap-1 opacity-100 md:opacity-0 md:group-hover:opacity-100 transition-opacity shrink-0">
+                <StarButton itemId={item.id} starred={item.is_starred} />
                 <PreviewDialog
                   storagePath={item.storage_path}
                   fileName={item.name}

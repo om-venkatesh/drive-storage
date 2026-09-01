@@ -2,11 +2,13 @@
 
 import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
+import { useToast } from "@/context/ToastContext";
 import { RotateCcw } from "lucide-react";
 
 export default function RestoreButton({ itemId }: { itemId: string }) {
   const supabase = createClient();
   const router = useRouter();
+  const { toast } = useToast();
 
   async function handleRestore() {
     const { error } = await supabase
@@ -15,10 +17,11 @@ export default function RestoreButton({ itemId }: { itemId: string }) {
       .eq("id", itemId);
 
     if (error) {
-      alert("Error restoring: " + error.message);
+      toast("Error restoring: " + error.message, "error");
       return;
     }
 
+    toast("Restored.", "success");
     router.refresh();
   }
 

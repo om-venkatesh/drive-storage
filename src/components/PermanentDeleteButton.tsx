@@ -2,11 +2,13 @@
 
 import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
+import { useToast } from "@/context/ToastContext";
 import { X } from "lucide-react";
 
 export default function PermanentDeleteButton({ itemId }: { itemId: string }) {
   const supabase = createClient();
   const router = useRouter();
+  const { toast } = useToast();
 
   async function handleDelete() {
     const confirmed = confirm(
@@ -17,10 +19,11 @@ export default function PermanentDeleteButton({ itemId }: { itemId: string }) {
     const { error } = await supabase.from("files").delete().eq("id", itemId);
 
     if (error) {
-      alert("Error deleting: " + error.message);
+      toast("Error deleting: " + error.message, "error");
       return;
     }
 
+    toast("Deleted forever.", "success");
     router.refresh();
   }
 
@@ -34,3 +37,4 @@ export default function PermanentDeleteButton({ itemId }: { itemId: string }) {
     </button>
   );
 }
+

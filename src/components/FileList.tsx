@@ -13,6 +13,7 @@ import ShareButton from "@/components/ShareButton";
 import DownloadButton from "@/components/DownloadButton";
 import PreviewDialog from "@/components/PreviewDialog";
 import RowActions from "@/components/RowActions";
+import StarButton from "@/components/StarButton";
 
 type FileItem = {
   id: string;
@@ -20,6 +21,7 @@ type FileItem = {
   type: string;
   storage_path: string | null;
   size: number | null;
+  is_starred: boolean;
 };
 
 export default function FileList({ items }: { items: FileItem[] }) {
@@ -111,6 +113,7 @@ export default function FileList({ items }: { items: FileItem[] }) {
                   <span className="text-sm truncate">{item.name}</span>
                 </div>
                 <RowActions>
+                  <StarButton itemId={item.id} starred={item.is_starred} />
                   <RenameButton itemId={item.id} currentName={item.name} />
                   <DeleteButton itemId={item.id} />
                   <MoveDialog itemId={item.id} />
@@ -140,6 +143,7 @@ export default function FileList({ items }: { items: FileItem[] }) {
                 </div>
               </div>
               <div className="flex items-center gap-1 opacity-100 md:opacity-0 md:group-hover:opacity-100 justify-end transition-opacity shrink-0">
+                <StarButton itemId={item.id} starred={item.is_starred} />
                 <PreviewDialog
                   storagePath={item.storage_path ?? ""}
                   fileName={item.name}

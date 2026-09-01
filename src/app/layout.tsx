@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import "./globals.css";
 import { AuthProvider } from "@/context/AuthContext";
 import { SearchProvider } from "@/context/SearchContext";
+import { ToastProvider } from "@/context/ToastContext";
 
 export const metadata: Metadata = {
   title: "Drive Clone",
@@ -16,11 +17,13 @@ export default function RootLayout({
   return (
     <html lang="en">
       <body>
-        <AuthProvider>
-          <SearchProvider>
-            {children}
-          </SearchProvider>
-        </AuthProvider>
+        <ToastProvider>
+          <AuthProvider>
+            <SearchProvider>
+              {children}
+            </SearchProvider>
+          </AuthProvider>
+        </ToastProvider>
       </body>
     </html>
   );

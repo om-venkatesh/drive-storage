@@ -2,11 +2,13 @@
 
 import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
+import { useToast } from "@/context/ToastContext";
 import { UserPlus } from "lucide-react";
 
 export default function ShareButton({ fileId }: { fileId: string }) {
   const supabase = createClient();
   const router = useRouter();
+  const { toast } = useToast();
 
   async function handleShare() {
     const email = prompt("Enter the email of the person to share with:");
@@ -14,7 +16,7 @@ export default function ShareButton({ fileId }: { fileId: string }) {
 
     const permissionInput = prompt("Permission level: type 'read' or 'write'");
     if (permissionInput !== "read" && permissionInput !== "write") {
-      alert("Invalid permission. Must be 'read' or 'write'.");
+      toast("Invalid permission. Must be 'read' or 'write'.", "error");
       return;
     }
 
@@ -23,11 +25,8 @@ export default function ShareButton({ fileId }: { fileId: string }) {
       { lookup_email: email },
     );
 
-    console.log("USER ID:", userId);
-    console.log("LOOKUP ERROR:", lookupError);
-
     if (lookupError || !userId) {
-      alert("No user found with that email.");
+      toast("No user found with that email.", "error");
       return;
     }
 
@@ -38,11 +37,11 @@ export default function ShareButton({ fileId }: { fileId: string }) {
     });
 
     if (insertError) {
-      alert("Error sharing: " + insertError.message);
+      toast("Error sharing: " + insertError.message, "error");
       return;
     }
 
-    alert("Shared successfully!");
+    toast("Shared successfully!", "success");
     router.refresh();
   }
 

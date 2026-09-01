@@ -2,6 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
+import { useToast } from "@/context/ToastContext";
 import { FolderPlus } from "lucide-react";
 
 export default function CreateFolderButton({
@@ -11,6 +12,7 @@ export default function CreateFolderButton({
 }) {
   const supabase = createClient();
   const router = useRouter();
+  const { toast } = useToast();
 
   async function handleCreateFolder() {
     const input = prompt("Folder name:");
@@ -41,12 +43,12 @@ export default function CreateFolderButton({
     const { data: existingItem, error: checkError } = await query.limit(1);
 
     if (checkError) {
-      alert(checkError.message);
+      toast(checkError.message, "error");
       return;
     }
 
     if (existingItem && existingItem.length > 0)  {
-      alert("A file or folder with this name already exists.");
+      toast("A file or folder with this name already exists.", "error");
       return;
     }
 
@@ -58,10 +60,11 @@ export default function CreateFolderButton({
     });
 
     if (error) {
-      alert("Error creating folder: " + error.message);
+      toast("Error creating folder: " + error.message, "error");
       return;
     }
 
+    toast("Folder created.", "success");
     router.refresh();
   }
 

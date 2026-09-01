@@ -2,6 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
+import { useToast } from "@/context/ToastContext";
 import { Trash2 } from "lucide-react";
 
 export default function DeleteButton({
@@ -13,6 +14,7 @@ export default function DeleteButton({
 }) {
   const supabase = createClient();
   const router = useRouter();
+  const { toast } = useToast();
 
   async function handleDelete() {
     const confirmed = confirm("Move to trash?");
@@ -24,10 +26,11 @@ export default function DeleteButton({
       .eq("id", itemId);
 
     if (error) {
-      alert("Error deleting: " + error.message);
+      toast("Error deleting: " + error.message, "error");
       return;
     }
 
+    toast("Moved to trash.", "success");
     router.refresh();
     onSuccess?.();
   }
@@ -42,4 +45,5 @@ export default function DeleteButton({
     </button>
   );
 }
+
 

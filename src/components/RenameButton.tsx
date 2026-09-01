@@ -2,6 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
+import { useToast } from "@/context/ToastContext";
 import { Pencil } from "lucide-react";
 
 export default function RenameButton({
@@ -15,6 +16,7 @@ export default function RenameButton({
 }) {
   const supabase = createClient();
   const router = useRouter();
+  const { toast } = useToast();
 
   async function handleRename() {
     const input = prompt("New name:", currentName);
@@ -31,7 +33,7 @@ export default function RenameButton({
       .single();
 
     if (currentItemError) {
-      alert(currentItemError.message);
+      toast(currentItemError.message, "error");
       return;
     }
 
@@ -52,12 +54,12 @@ export default function RenameButton({
     const { data: existingItem, error: checkError } = await query.limit(1);
 
     if (checkError) {
-      alert(checkError.message);
+      toast(checkError.message, "error");
       return;
     }
 
     if (existingItem && existingItem.length > 0) {
-      alert("A file or folder with this name already exists.");
+      toast("A file or folder with this name already exists.", "error");
       return;
     }
 
@@ -67,10 +69,11 @@ export default function RenameButton({
       .eq("id", itemId);
 
     if (error) {
-      alert("Error renaming: " + error.message);
+      toast("Error renaming: " + error.message, "error");
       return;
     }
 
+    toast("Renamed.", "success");
     router.refresh();
     onSuccess?.();
   }

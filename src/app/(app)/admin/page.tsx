@@ -2,6 +2,7 @@ import { createClient } from "@/lib/supabase/server";
 import { redirect } from "next/navigation";
 import AdminSettingsForm from "@/components/AdminSettingsForm";
 import AdminUserList from "@/components/AdminUserList";
+import AdminsPanel from "@/components/AdminsPanel";
 import NotificationsPanel, {
   type NotificationRow,
 } from "@/components/NotificationsPanel";
@@ -49,6 +50,12 @@ export default async function AdminPage() {
       <AdminUserList
         users={(users as UserStorageRow[] | null) ?? []}
         defaultQuotaBytes={settings.defaultQuotaBytes}
+      />
+
+      <AdminsPanel
+        adminIds={settings.adminIds}
+        currentUserId={user.id}
+        users={(users as UserStorageRow[] | null) ?? []}
       />
 
       <NotificationsPanel

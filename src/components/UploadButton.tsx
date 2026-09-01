@@ -3,7 +3,8 @@
 import { useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
-import { formatBytes } from "@/lib/format";
+import { uploadFiles } from "@/lib/upload";
+import { useToast } from "@/context/ToastContext";
 import { Upload } from "lucide-react";
 
 export default function UploadButton({
@@ -21,6 +22,7 @@ export default function UploadButton({
 
   const supabase = createClient();
   const router = useRouter();
+  const { toast } = useToast();
 
   async function handleFilesSelected(e: React.ChangeEvent<HTMLInputElement>) {
     const files = e.target.files;
@@ -38,98 +40,26 @@ export default function UploadButton({
       return;
     }
 
-    // Pre-flight budget, decremented locally as uploads succeed. The database
-    // trigger on storage.objects is the real enforcement; this just avoids
-    // starting uploads that are guaranteed to fail.
-    let remaining = remainingBytes;
+    const outcome = await uploadFiles(
+      supabase,
+      {
+        files: Array.from(files),
+        userId: user.id,
+        parentId,
+        remainingBytes,
+        maxFileSizeBytes,
+      },
+      {
+        onProgress: (done, total) => setProgress({ done, total }),
+        onMessage: (message) => toast(message, "error"),
+      },
+    );
 
-    for (let i = 0; i < files.length; i++) {
-      const file = files[i];
-
-      if (maxFileSizeBytes !== null && file.size > maxFileSizeBytes) {
-        alert(
-          `"${file.name}" is too large. The maximum file size is ${formatBytes(maxFileSizeBytes)}.`,
-        );
-        setProgress((prev) => ({ ...prev, done: prev.done + 1 }));
-        continue;
-      }
-
-      if (file.size > remaining) {
-        alert(
-          `Not enough storage space for "${file.name}". ${formatBytes(remaining)} remaining — delete files to free up space.`,
-        );
-        setProgress((prev) => ({ ...prev, done: prev.done + 1 }));
-        continue;
-      }
-
-      let query = supabase
-        .from("files")
-        .select("id")
-        .eq("owner_id", user.id)
-        .eq("name", file.name)
-        .eq("is_trashed", false);
-
-      if (parentId === null) {
-        query = query.is("parent_id", null);
-      } else {
-        query = query.eq("parent_id", parentId);
-      }
-
-      const { data: existingItem, error: checkError } = await query.limit(1);
-
-      if (checkError) {
-        console.error(`Error checking ${file.name}:`, checkError.message);
-        setProgress((prev) => ({ ...prev, done: prev.done + 1 }));
-        continue;
-      }
-
-      if (existingItem && existingItem.length > 0) {
-        alert(`"${file.name}" already exists in this folder.`);
-        setProgress((prev) => ({ ...prev, done: prev.done + 1 }));
-        continue;
-      }
-
-      const storagePath = `${user.id}/${Date.now()}-${file.name}`;
-
-      const { error: uploadError } = await supabase.storage
-        .from("files")
-        .upload(storagePath, file);
-
-      if (uploadError) {
-        if (uploadError.message?.includes("STORAGE_QUOTA_EXCEEDED")) {
-          alert(
-            `Not enough storage space for "${file.name}". Delete files to free up space or ask the owner for more storage.`,
-          );
-        } else if (uploadError.message?.includes("FILE_TOO_LARGE")) {
-          alert(
-            `"${file.name}" is larger than the maximum allowed file size.`,
-          );
-        } else {
-          console.error(`Upload failed for ${file.name}:`, uploadError.message);
-        }
-        setProgress((prev) => ({ ...prev, done: prev.done + 1 }));
-        continue;
-      }
-
-      const { error: insertError } = await supabase.from("files").insert({
-        name: file.name,
-        type: "file",
-        owner_id: user.id,
-        parent_id: parentId,
-        storage_path: storagePath,
-        size: file.size,
-      });
-
-      if (insertError) {
-        await supabase.storage.from("files").remove([storagePath]);
-
-        console.error(insertError.message);
-        alert(`Failed to save "${file.name}".`);
-        continue;
-      }
-
-      remaining -= file.size;
-      setProgress((prev) => ({ ...prev, done: prev.done + 1 }));
+    if (outcome.uploaded > 0) {
+      toast(
+        `Uploaded ${outcome.uploaded} file${outcome.uploaded === 1 ? "" : "s"}.`,
+        "success",
+      );
     }
 
     setUploading(false);
@@ -160,4 +90,5 @@ export default function UploadButton({
     </>
   );
 }
+
 
