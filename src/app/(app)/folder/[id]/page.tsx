@@ -142,11 +142,11 @@ export default async function FolderPage({
               <div className="flex items-center gap-1 opacity-100 md:opacity-0 md:group-hover:opacity-100 transition-opacity shrink-0">
                 <StarButton itemId={item.id} starred={item.is_starred} />
                 <PreviewDialog
-                  storagePath={item.storage_path}
+                  storagePath={item.storage_path ?? ""}
                   fileName={item.name}
                 />
                 <DownloadButton
-                  storagePath={item.storage_path}
+                  storagePath={item.storage_path ?? ""}
                   fileName={item.name}
                 />
                 <RenameButton itemId={item.id} currentName={item.name} />

@@ -2,6 +2,7 @@
 
 import { useEffect, useState, useRef } from "react";
 import { createClient } from "@/lib/supabase/client";
+import type { FileRow } from "@/lib/database-types";
 import { useAuth } from "@/context/AuthContext";
 import { useSearch } from "@/context/SearchContext";
 import { useRouter } from "next/navigation";
@@ -21,8 +22,19 @@ type FolderRecord = {
   parent_id: string | null;
 };
 
+type SearchItem = {
+  id: string;
+  name: string;
+  type: string;
+  parent_id: string | null;
+  storage_path: string | null;
+  isOwned: boolean;
+  permission?: string;
+  path: string;
+};
+
 async function getFolderPath(
-  supabase: any,
+  supabase: ReturnType<typeof createClient>,
   parentId: string | null,
 ): Promise<string> {
   if (!parentId) return "My Drive";
@@ -31,19 +43,13 @@ async function getFolderPath(
   let currentId: string | null = parentId;
 
   while (currentId) {
-    const {
-      data: folder,
-      error,
-    }: {
-      data: FolderRecord | null;
-      error: any;
-    } = await supabase
+    const { data: folder } = (await supabase
       .from("files")
       .select("id, name, parent_id")
       .eq("id", currentId)
-      .single();
+      .single()) as { data: FolderRecord | null };
 
-    if (error || !folder) break;
+    if (!folder) break;
 
     parts.unshift(folder.name);
     currentId = folder.parent_id;
@@ -61,7 +67,7 @@ export default function SearchResults() {
 
   const router = useRouter();
 
-  const [items, setItems] = useState<any[]>([]);
+  const [items, setItems] = useState<SearchItem[]>([]);
   const [loading, setLoading] = useState(false);
 
   useEffect(() => {
@@ -73,16 +79,18 @@ export default function SearchResults() {
     const query = searchValue.trim();
 
     if (query.length < 3) {
-      setItems([]);
-      setLoading(false);
+      void Promise.resolve().then(() => {
+        setItems([]);
+        setLoading(false);
+      });
       return;
     }
 
-    setLoading(true);
     latestQuery.current = query;
 
     const timer = setTimeout(() => {
-      fetchResults(query);
+      setLoading(true);
+      void fetchResults(query);
     }, 300);
     return () => clearTimeout(timer);
   }, [searchValue, user, router]);
@@ -112,7 +120,7 @@ export default function SearchResults() {
         .ilike("name", `%${query}%`)
         .order("name", { ascending: true });
 
-      let sharedResults: any[] = [];
+      let sharedResults: FileRow[] = [];
 
       if (sharedIds.length > 0) {
         const { data } = await supabase
@@ -138,7 +146,7 @@ export default function SearchResults() {
         })),
       ];
 
-      const results = [];
+      const results: SearchItem[] = [];
 
       for (const item of combined) {
         const path = await getFolderPath(supabase, item.parent_id);
@@ -222,12 +230,12 @@ export default function SearchResults() {
                 {item.type === "file" && (
                   <div className="flex items-center gap-1 opacity-100 md:opacity-0 md:group-hover:opacity-100 transition-opacity shrink-0">
                     <PreviewDialog
-                      storagePath={item.storage_path}
+                      storagePath={item.storage_path ?? ""}
                       fileName={item.name}
                     />
 
                     <DownloadButton
-                      storagePath={item.storage_path}
+                      storagePath={item.storage_path ?? ""}
                       fileName={item.name}
                     />
 

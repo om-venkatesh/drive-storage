@@ -1,6 +1,7 @@
-// Hand-authored Supabase Database types mirroring schema.sql.
-// Regenerate with `npx supabase gen types typescript` when the schema grows,
-// or keep this file in sync manually.
+﻿// Hand-authored Supabase Database types mirroring schema.sql (migrations 001–004).
+// Shape matches what @supabase/postgrest-js v2 expects: every table has `Relationships`,
+// functions are plain objects ({ Args, Returns }), and there are no views/enums here yet.
+// Regenerate with `npx supabase gen types typescript` against the live project when schema grows.
 
 export type Database = {
   public: {
@@ -33,6 +34,7 @@ export type Database = {
           admin_ids?: string[];
           updated_at?: string;
         };
+        Relationships: [];
       };
       file_events: {
         Row: {
@@ -65,6 +67,7 @@ export type Database = {
           detail?: string | null;
           created_at?: string;
         };
+        Relationships: [];
       };
       files: {
         Row: {
@@ -106,6 +109,7 @@ export type Database = {
           trashed_at?: string | null;
           created_at?: string;
         };
+        Relationships: [];
       };
       notification_reads: {
         Row: {
@@ -123,6 +127,7 @@ export type Database = {
           user_id?: string;
           read_at?: string;
         };
+        Relationships: [];
       };
       notifications: {
         Row: {
@@ -146,6 +151,7 @@ export type Database = {
           created_by?: string | null;
           created_at?: string;
         };
+        Relationships: [];
       };
       shares: {
         Row: {
@@ -169,6 +175,7 @@ export type Database = {
           permission?: string;
           created_at?: string;
         };
+        Relationships: [];
       };
       user_storage: {
         Row: {
@@ -186,28 +193,27 @@ export type Database = {
           used_bytes?: number;
           quota_bytes?: number | null;
         };
+        Relationships: [];
       };
     };
-    Views: {
-      [_ in never]: never;
-    };
+    Views: Record<string, never>;
     Functions: {
       get_retention_days: {
-        Args: Record<string, never>;
+        Args: Record<PropertyKey, never>;
         Returns: number;
-      }[];
+      };
       get_user_id_by_email: {
         Args: { lookup_email: string };
         Returns: string;
-      }[];
+      };
       get_user_quota: {
         Args: { target_user_id: string };
         Returns: number;
-      }[];
+      };
       is_admin: {
-        Args: Record<string, never>;
+        Args: Record<PropertyKey, never>;
         Returns: boolean;
-      }[];
+      };
       list_recent_events: {
         Args: { limit_count?: number };
         Returns: {
@@ -218,37 +224,33 @@ export type Database = {
           actor_email: string | null;
           created_at: string;
         }[];
-      }[];
+      };
       list_user_storage: {
-        Args: Record<string, never>;
+        Args: Record<PropertyKey, never>;
         Returns: {
           user_id: string;
           email: string | null;
           used_bytes: number;
           quota_bytes: number | null;
         }[];
-      }[];
+      };
       purge_expired_trash: {
-        Args: Record<string, never>;
+        Args: Record<PropertyKey, never>;
         Returns: undefined;
-      }[];
+      };
       set_user_quota: {
         Args: { target_user_id: string; new_quota_bytes: number | null };
         Returns: undefined;
-      }[];
+      };
       user_has_file_access: {
         Args: { target_file_id: string; required_permission?: string };
         Returns: boolean;
-      }[];
+      };
     };
-    Enums: {
-      [_ in never]: never;
-    };
-    CompositeTypes: {
-      [_ in never]: never;
-    };
+    Enums: Record<string, never>;
+    CompositeTypes: Record<string, never>;
   };
 };
 
 export type FileRow = Database["public"]["Tables"]["files"]["Row"];
-export type FileEventRow = Database["public"]["Functions"]["list_recent_events"][number]["Returns"][number];
+export type FileEventRow = Database["public"]["Functions"]["list_recent_events"]["Returns"][number];

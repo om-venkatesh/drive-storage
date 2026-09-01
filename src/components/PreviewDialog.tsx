@@ -107,7 +107,7 @@ export default function PreviewDialog({
 
               {!loading && !signedUrl && (
                 <p className="text-sm text-red-500 p-8">
-                  Couldn't load preview.
+                  {"Couldn't load preview."}
                 </p>
               )}
             </div>
