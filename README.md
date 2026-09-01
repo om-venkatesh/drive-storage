@@ -13,9 +13,13 @@ A full-stack Google Drive clone built to go beyond a basic file manager — real
 - **Database-level security** — every permission is enforced via PostgreSQL Row Level Security (RLS), not just hidden buttons in the frontend. Even a direct API call can't bypass access control.
 - **Search** — live, debounced search across owned and shared files
 - **Bulk actions** — multi-select and bulk delete
+- **Starred files** — star anything from My Drive or folders and find it under Starred
+- **Drag & drop upload** — drop files into the upload zone on My Drive or inside any folder (or click it to browse)
+- **Storage page** — usage vs. quota with a per-type breakdown (images, videos, documents, ...)
 - **Storage quotas** — per-user limits enforced by the database itself, with a live "X of Y used" meter in the sidebar (Google Drive style)
 - **Auto-delete** — trashed items are permanently deleted after an owner-configured retention period (daily pg_cron job), with a "deletes in N days" badge in Trash
-- **Admin settings** — the application owner controls the default quota, per-user quota overrides, retention days, auto-delete on/off, and max file size on the `/admin` page
+- **Admin settings** — the application owner controls the default quota, per-user quota overrides, retention days, auto-delete on/off, max file size, and admin management on the `/admin` page
+- **Toast notifications** — non-blocking feedback for uploads, deletes, shares, stars and errors
 - **Admin notifications** — the owner can broadcast messages to every user, shown in a notification bell in the navbar (per-user read state)
 - **Permission-aware UI** — action buttons only appear if the current user is actually allowed to use them
 - **Responsive design** — working mobile navigation, touch-friendly layouts, no horizontal overflow
@@ -51,7 +55,7 @@ NEXT_PUBLIC_SUPABASE_URL=your_supabase_project_url
 NEXT_PUBLIC_SUPABASE_ANON_KEY=your_supabase_anon_key
 ```
 
-**Fresh project:** run the full schema in `schema.sql` in your Supabase project's SQL editor. **Existing project:** run `migrations/001_storage_quota_and_auto_delete.sql` instead — it adds the quota/auto-delete tables, backfills file sizes and usage counters, and schedules the cleanup job. Then give yourself admin access (required to open `/admin`):
+**Fresh project:** run the full schema in `schema.sql` in your Supabase project's SQL editor. **Existing project:** run the files in `migrations/` in order (001–003) — they add the quota/auto-delete tables, notifications, starred files, backfill file sizes and usage counters, and schedule the cleanup job. Then give yourself admin access (required to open `/admin`):
 
 ```sql
 update app_settings
@@ -70,7 +74,7 @@ Open [http://localhost:3000](http://localhost:3000).
 
 ## Deployment
 
-Deployed on [Vercel](https://vercel.com), connected to this repository for automatic deployment on every push to `main`.
+Deployed on Cloudfare, connected to this repository for automatic deployment on every push to `main`.
 
 ## Admin access & authentication
 
